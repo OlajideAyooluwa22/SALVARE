@@ -376,24 +376,34 @@ public class HistoryActivity extends AppCompatActivity {
                 // Statistics page
             } else if (id == R.id.nav_statistics) {
 
-                Toast.makeText(
+                Intent intent = new Intent(
                         this,
-                        "Statistics",
-                        Toast.LENGTH_SHORT
-                ).show();
+                        StatisticsActivity.class
+                );
 
-                return false;
+                intent.setFlags(
+                        Intent.FLAG_ACTIVITY_CLEAR_TOP |
+                                Intent.FLAG_ACTIVITY_SINGLE_TOP
+                );
 
-                // Profile page
+                startActivity(intent);
+
+                return true;
             } else if (id == R.id.nav_profile) {
 
-                Toast.makeText(
+                Intent intent = new Intent(
                         this,
-                        "Profile",
-                        Toast.LENGTH_SHORT
-                ).show();
+                        ProfileActivity.class
+                );
 
-                return false;
+                intent.setFlags(
+                        Intent.FLAG_ACTIVITY_CLEAR_TOP |
+                                Intent.FLAG_ACTIVITY_SINGLE_TOP
+                );
+
+                startActivity(intent);
+
+                return true;
             }
 
             return false;

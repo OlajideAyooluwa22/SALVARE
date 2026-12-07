@@ -90,14 +90,40 @@ public class MainActivity extends AppCompatActivity {
                 ));
                 return true;
             }
+            else if (itemId == R.id.nav_statistics) {
 
-            if (itemId == R.id.nav_statistics) {
-                // Statistics screen to be connected later
+                Intent intent = new Intent(
+                        this,
+                        StatisticsActivity.class
+                );
+
+                intent.setFlags(
+                        Intent.FLAG_ACTIVITY_CLEAR_TOP |
+                                Intent.FLAG_ACTIVITY_SINGLE_TOP
+                );
+
+                startActivity(intent);
+
                 return true;
             }
 
-            if (itemId == R.id.nav_profile) {
-                // Profile screen to be connected later
+
+
+
+            else if (itemId == R.id.nav_profile) {
+
+                Intent intent = new Intent(
+                        this,
+                        ProfileActivity.class
+                );
+
+                intent.setFlags(
+                        Intent.FLAG_ACTIVITY_CLEAR_TOP |
+                                Intent.FLAG_ACTIVITY_SINGLE_TOP
+                );
+
+                startActivity(intent);
+
                 return true;
             }
 

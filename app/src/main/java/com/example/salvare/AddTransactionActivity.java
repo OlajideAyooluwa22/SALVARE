@@ -234,25 +234,35 @@ public class AddTransactionActivity extends AppCompatActivity {
                 // Statistics page
             } else if (id == R.id.nav_statistics) {
 
-                Toast.makeText(
+                Intent intent = new Intent(
                         this,
-                        "Statistics",
-                        Toast.LENGTH_SHORT
-                ).show();
+                        StatisticsActivity.class
+                );
 
-                return false;
+                intent.setFlags(
+                        Intent.FLAG_ACTIVITY_CLEAR_TOP |
+                                Intent.FLAG_ACTIVITY_SINGLE_TOP
+                );
 
-                // Profile page
-            } else if (id == R.id.nav_profile) {
+                startActivity(intent);
 
-                Toast.makeText(
-                        this,
-                        "Profile",
-                        Toast.LENGTH_SHORT
-                ).show();
+                return true;
+            }else if (id == R.id.nav_profile) {
 
-                return false;
-            }
+                    Intent intent = new Intent(
+                            this,
+                            ProfileActivity.class
+                    );
+
+                    intent.setFlags(
+                            Intent.FLAG_ACTIVITY_CLEAR_TOP |
+                                    Intent.FLAG_ACTIVITY_SINGLE_TOP
+                    );
+
+                    startActivity(intent);
+
+                    return true;
+                }
 
             return false;
         });
