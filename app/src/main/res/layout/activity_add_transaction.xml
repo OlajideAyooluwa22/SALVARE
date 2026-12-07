@@ -1,128 +1,236 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F5F7F6"
-    android:fillViewport="true">
+    android:orientation="vertical"
+    android:fitsSystemWindows="true"
+    android:background="#10120F">
 
-    <LinearLayout
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="22dp">
+
+            <!-- Page heading -->
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Add Transaction"
+                android:textColor="#C4F500"
+                android:textSize="28sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="Record your income and expenses"
+                android:textColor="#999F96"
+                android:textSize="14sp" />
+
+            <!-- Transaction form card -->
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="22dp"
+                app:cardBackgroundColor="#191C18"
+                app:cardCornerRadius="22dp"
+                app:cardElevation="0dp"
+                app:strokeWidth="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="18dp">
+
+                    <!-- Transaction type -->
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Transaction Type"
+                        android:textColor="#C4F500"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <Spinner
+                        android:id="@+id/typeSpinner"
+                        android:layout_width="match_parent"
+                        android:layout_height="52dp"
+                        android:layout_marginTop="10dp"
+                        android:backgroundTint="#C4F500"
+                        android:popupBackground="#252A23"
+                        android:paddingStart="10dp"
+                        android:paddingEnd="10dp"
+                        android:spinnerMode="dropdown" />
+
+                    <!-- Amount -->
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="18dp"
+                        android:text="Amount (€)"
+                        android:textColor="#C4F500"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <EditText
+                        android:id="@+id/amountInput"
+                        android:layout_width="match_parent"
+                        android:layout_height="60dp"
+                        android:layout_marginTop="10dp"
+                        android:background="#252A23"
+                        android:hint="€ 0.00"
+                        android:inputType="numberDecimal"
+                        android:padding="14dp"
+                        android:textColor="#FFFFFF"
+                        android:textColorHint="#999F96"
+                        android:textSize="24sp"
+                        android:textStyle="bold" />
+
+                    <!-- Category -->
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="20dp"
+                        android:text="Category"
+                        android:textColor="#C4F500"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <Spinner
+                        android:id="@+id/categorySpinner"
+                        android:layout_width="match_parent"
+                        android:layout_height="52dp"
+                        android:layout_marginTop="10dp"
+                        android:backgroundTint="#C4F500"
+                        android:popupBackground="#252A23"
+                        android:paddingStart="10dp"
+                        android:paddingEnd="10dp"
+                        android:spinnerMode="dropdown" />
+
+                    <!-- Description -->
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="18dp"
+                        android:text="Description"
+                        android:textColor="#C4F500"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <EditText
+                        android:id="@+id/descriptionInput"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="60dp"
+                        android:layout_marginTop="10dp"
+                        android:background="#252A23"
+                        android:hint="What was this transaction for?"
+                        android:inputType="textCapSentences|textMultiLine"
+                        android:padding="14dp"
+                        android:textColor="#FFFFFF"
+                        android:textColorHint="#999F96"
+                        android:textSize="15sp" />
+
+                    <!-- Receipt photo -->
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="22dp"
+                        android:text="Receipt Photo"
+                        android:textColor="#C4F500"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/cameraButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="52dp"
+                        android:layout_marginTop="10dp"
+                        android:text="Take Receipt Photo"
+                        android:textAllCaps="false"
+                        android:textColor="#FFFFFF"
+                        android:textStyle="bold"
+                        app:backgroundTint="#654EA3"
+                        app:cornerRadius="26dp" />
+
+                    <!-- Receipt image preview -->
+
+                    <ImageView
+                        android:id="@+id/receiptImage"
+                        android:layout_width="match_parent"
+                        android:layout_height="140dp"
+                        android:layout_marginTop="12dp"
+                        android:background="#252A23"
+                        android:contentDescription="Receipt photo preview"
+                        android:scaleType="fitCenter" />
+
+                    <!-- Save transaction -->
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/saveButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="58dp"
+                        android:layout_marginTop="24dp"
+                        android:text="Save Transaction"
+                        android:textAllCaps="false"
+                        android:textColor="#10120F"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        app:backgroundTint="#C4F500"
+                        app:cornerRadius="29dp" />
+
+                </LinearLayout>
+
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Footer -->
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:layout_marginBottom="12dp"
+                android:gravity="center"
+                android:text="SALVARE • SAVE SMARTER, LIVE BETTER"
+                android:textColor="#777D73"
+                android:textSize="10sp"
+                android:letterSpacing="0.08" />
+
+        </LinearLayout>
+
+    </ScrollView>
+
+    <!-- Fixed bottom navigation bar -->
+
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNavigation"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="24dp">
+        android:background="#191C18"
+        app:itemIconTint="@color/nav_item_color"
+        app:itemTextColor="@color/nav_item_color"
+        app:labelVisibilityMode="labeled"
+        app:menu="@menu/bottom_nav_menu" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Add Transaction"
-            android:textSize="28sp"
-            android:textStyle="bold"
-            android:textColor="#173B32"
-            android:layout_marginBottom="8dp"/>
+</LinearLayout>
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Record your income and expenses"
-            android:textSize="15sp"
-            android:textColor="#718078"
-            android:layout_marginBottom="24dp"/>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Transaction Type"
-            android:textStyle="bold"
-            android:textColor="#173B32"/>
-
-        <Spinner
-            android:id="@+id/typeSpinner"
-            android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:entries="@array/transaction_types"
-            android:layout_marginBottom="16dp"/>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Amount (€)"
-            android:textStyle="bold"
-            android:textColor="#173B32"/>
-
-        <EditText
-            android:id="@+id/amountInput"
-            android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:hint="Enter amount"
-            android:inputType="numberDecimal"
-            android:padding="12dp"
-            android:backgroundTint="#2E8065"
-            android:layout_marginBottom="16dp"/>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Category"
-            android:textStyle="bold"
-            android:textColor="#173B32"/>
-
-        <Spinner
-            android:id="@+id/categorySpinner"
-            android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:entries="@array/categories"
-            android:layout_marginBottom="16dp"/>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Description"
-            android:textStyle="bold"
-            android:textColor="#173B32"/>
-
-        <EditText
-            android:id="@+id/descriptionInput"
-            android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:hint="What was this transaction for?"
-            android:inputType="textCapSentences"
-            android:padding="12dp"
-            android:backgroundTint="#2E8065"
-            android:layout_marginBottom="20dp"/>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Receipt Photo"
-            android:textStyle="bold"
-            android:textColor="#173B32"/>
-
-        <Button
-            android:id="@+id/cameraButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Take Receipt Photo"
-            android:layout_marginTop="8dp"
-            android:layout_marginBottom="12dp"/>
-
-        <ImageView
-            android:id="@+id/receiptImage"
-            android:layout_width="match_parent"
-            android:layout_height="160dp"
-            android:scaleType="centerInside"
-            android:background="#E5ECE8"
-            android:contentDescription="Receipt photo preview"
-            android:layout_marginBottom="24dp"/>
-
-        <Button
-            android:id="@+id/saveButton"
-            android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:text="Save Transaction"
-            android:textStyle="bold"
-            android:backgroundTint="#216B50"
-            android:textColor="#FFFFFF"/>
-
-    </LinearLayout>
-
-</ScrollView>
