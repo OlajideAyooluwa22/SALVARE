@@ -12,7 +12,8 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:fillViewport="true">
+        android:fillViewport="true"
+        android:scrollbars="none">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -42,6 +43,7 @@
                 android:layout_marginTop="24dp"
                 app:cardBackgroundColor="#191C18"
                 app:cardCornerRadius="20dp"
+                app:cardElevation="0dp"
                 app:strokeWidth="0dp">
 
                 <LinearLayout
@@ -132,6 +134,15 @@
                 android:layout_marginTop="15dp"
                 android:orientation="vertical" />
 
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:gravity="center"
+                android:text="SALVARE • SAVE SMARTER, LIVE BETTER"
+                android:textColor="#777D73"
+                android:textSize="10sp" />
+
         </LinearLayout>
 
     </ScrollView>
@@ -147,3 +158,4 @@
         app:menu="@menu/bottom_nav_menu" />
 
 </LinearLayout>
+

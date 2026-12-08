@@ -9,36 +9,38 @@
         android:label="Salvare"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.SALVAre">
+        android:theme="@style/Theme.Salvare">
 
-        <!-- Main Dashboard Activity -->
         <activity
             android:name=".MainActivity"
             android:exported="true">
+
             <intent-filter>
+
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
+
             </intent-filter>
+
         </activity>
 
-        <!-- Add Transaction Activity -->
         <activity
             android:name=".AddTransactionActivity"
             android:exported="false" />
 
-        <!-- Transaction History Activity -->
         <activity
             android:name=".HistoryActivity"
             android:exported="false" />
+
         <activity
             android:name=".StatisticsActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
+            android:exported="false" />
+
         <activity
             android:name=".ProfileActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
+            android:exported="false" />
+
     </application>
 
 </manifest>

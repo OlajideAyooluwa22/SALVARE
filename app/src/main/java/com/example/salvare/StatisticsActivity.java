@@ -2,9 +2,9 @@ package com.example.salvare;
 
 import android.content.Intent;
 import android.database.Cursor;
-import android.database.sqlite.SQLiteDatabase;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.util.Log;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -29,18 +29,24 @@ public class StatisticsActivity extends AppCompatActivity {
     private TextView balanceText;
 
     private PieChart pieChart;
+
     private LinearLayout categoryContainer;
+
+    private BottomNavigationView navigation;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
 
         super.onCreate(savedInstanceState);
+
         setContentView(R.layout.activity_statistics);
 
         databaseHelper = new DatabaseHelper(this);
 
         incomeText = findViewById(R.id.statisticsIncome);
+
         expensesText = findViewById(R.id.statisticsExpenses);
+
         balanceText = findViewById(R.id.statisticsBalance);
 
         pieChart = findViewById(R.id.financePieChart);
@@ -55,65 +61,47 @@ public class StatisticsActivity extends AppCompatActivity {
     protected void onResume() {
 
         super.onResume();
+
+        navigation.setSelectedItemId(R.id.nav_statistics);
+
         loadStatistics();
     }
 
     private void loadStatistics() {
 
-        double income = 0;
-        double expenses = 0;
-
         try {
 
-            SQLiteDatabase db =
-                    databaseHelper.getReadableDatabase();
+            double income = databaseHelper.getTotal("Income");
 
-            try (Cursor cursor = db.rawQuery(
-                    "SELECT type, SUM(amount) AS total " +
-                            "FROM transactions GROUP BY type",
-                    null)) {
+            double expenses = databaseHelper.getTotal("Expense");
 
-                while (cursor.moveToNext()) {
-
-                    String type = cursor.getString(0);
-                    double total = cursor.getDouble(1);
-
-                    if ("Income".equalsIgnoreCase(type)) {
-
-                        income += total;
-
-                    } else if ("Expense".equalsIgnoreCase(type)) {
-
-                        expenses += total;
-                    }
-                }
-            }
+            double balance = income - expenses;
 
             incomeText.setText(formatCurrency(income));
 
             expensesText.setText(formatCurrency(expenses));
 
-            balanceText.setText(
-                    formatCurrency(income - expenses)
+            balanceText.setText(formatCurrency(balance));
+
+            balanceText.setTextColor(
+                    balance < 0
+                            ? Color.parseColor("#FF8585")
+                            : Color.WHITE
             );
 
             setupPieChart(income, expenses);
 
-            loadCategories(db);
+            loadCategories();
 
         } catch (Exception e) {
+
+            Log.e("Salvare", "Statistics loading error", e);
 
             Toast.makeText(
                     this,
                     "Unable to load statistics",
                     Toast.LENGTH_SHORT
             ).show();
-
-            android.util.Log.e(
-                    "StatisticsActivity",
-                    "Database error",
-                    e
-            );
         }
     }
 
@@ -122,6 +110,7 @@ public class StatisticsActivity extends AppCompatActivity {
             double expenses) {
 
         ArrayList<PieEntry> entries = new ArrayList<>();
+
         ArrayList<Integer> colors = new ArrayList<>();
 
         if (income > 0) {
@@ -139,14 +128,17 @@ public class StatisticsActivity extends AppCompatActivity {
                     new PieEntry((float) expenses, "Expenses")
             );
 
-            colors.add(Color.parseColor("#654EA3"));
+            colors.add(Color.parseColor("#8B5CF6"));
         }
 
         if (entries.isEmpty()) {
 
             pieChart.clear();
+
             pieChart.setNoDataText("No transactions yet");
+
             pieChart.setNoDataTextColor(Color.WHITE);
+
             pieChart.invalidate();
 
             return;
@@ -155,9 +147,9 @@ public class StatisticsActivity extends AppCompatActivity {
         PieDataSet dataSet = new PieDataSet(entries, "");
 
         dataSet.setColors(colors);
+
         dataSet.setSliceSpace(3f);
-        dataSet.setValueTextColor(Color.BLACK);
-        dataSet.setValueTextSize(13f);
+
         dataSet.setDrawValues(false);
 
         PieData data = new PieData(dataSet);
@@ -165,7 +157,9 @@ public class StatisticsActivity extends AppCompatActivity {
         pieChart.setData(data);
 
         pieChart.setDrawEntryLabels(false);
+
         pieChart.setDrawHoleEnabled(true);
+
         pieChart.setHoleRadius(65f);
 
         pieChart.setHoleColor(
@@ -173,32 +167,40 @@ public class StatisticsActivity extends AppCompatActivity {
         );
 
         pieChart.setCenterText("SALVARE");
+
         pieChart.setCenterTextColor(Color.WHITE);
-        pieChart.setCenterTextSize(16f);
+
+        pieChart.setCenterTextSize(18f);
 
         pieChart.getDescription().setEnabled(false);
 
         pieChart.getLegend().setTextColor(Color.WHITE);
 
-        pieChart.animateY(1000);
+        pieChart.setRotationEnabled(false);
+
+        pieChart.animateY(800);
+
         pieChart.invalidate();
     }
 
-    private void loadCategories(SQLiteDatabase db) {
+    private void loadCategories() {
 
         categoryContainer.removeAllViews();
 
-        try (Cursor cursor = db.rawQuery(
-                "SELECT category, SUM(amount) AS total " +
-                        "FROM transactions " +
-                        "WHERE LOWER(type) = 'expense' " +
-                        "GROUP BY category " +
-                        "ORDER BY total DESC",
-                null)) {
+        try (Cursor cursor =
+                     databaseHelper.getReadableDatabase().rawQuery(
+                             "SELECT category, SUM(amount) AS total " +
+                                     "FROM transactions " +
+                                     "WHERE LOWER(type) = 'expense' " +
+                                     "GROUP BY category " +
+                                     "ORDER BY total DESC",
+                             null
+                     )) {
 
             while (cursor.moveToNext()) {
 
                 String category = cursor.getString(0);
+
                 double total = cursor.getDouble(1);
 
                 TextView categoryView = new TextView(this);
@@ -209,6 +211,7 @@ public class StatisticsActivity extends AppCompatActivity {
                 );
 
                 categoryView.setTextColor(Color.WHITE);
+
                 categoryView.setTextSize(16);
 
                 categoryView.setBackgroundColor(
@@ -221,8 +224,10 @@ public class StatisticsActivity extends AppCompatActivity {
                 );
 
                 categoryView.setPadding(
-                        padding, padding,
-                        padding, padding
+                        padding,
+                        padding,
+                        padding,
+                        padding
                 );
 
                 LinearLayout.LayoutParams params =
@@ -245,6 +250,7 @@ public class StatisticsActivity extends AppCompatActivity {
             TextView empty = new TextView(this);
 
             empty.setText("No expenses recorded yet");
+
             empty.setTextColor(Color.LTGRAY);
 
             categoryContainer.addView(empty);
@@ -262,8 +268,7 @@ public class StatisticsActivity extends AppCompatActivity {
 
     private void setupBottomNavigation() {
 
-        BottomNavigationView navigation =
-                findViewById(R.id.bottomNavigation);
+        navigation = findViewById(R.id.bottomNavigation);
 
         navigation.setSelectedItemId(R.id.nav_statistics);
 
@@ -271,7 +276,11 @@ public class StatisticsActivity extends AppCompatActivity {
 
             int id = item.getItemId();
 
-            if (id == R.id.nav_home) {
+            if (id == R.id.nav_statistics) {
+
+                return true;
+
+            } else if (id == R.id.nav_home) {
 
                 openPage(MainActivity.class);
 
@@ -282,17 +291,9 @@ public class StatisticsActivity extends AppCompatActivity {
             } else if (id == R.id.nav_profile) {
 
                 openPage(ProfileActivity.class);
-
-            } else if (id == R.id.nav_statistics) {
-
-                return true;
-
-            } else {
-
-                return false;
             }
 
-            return true;
+            return false;
         });
     }
 
@@ -306,6 +307,7 @@ public class StatisticsActivity extends AppCompatActivity {
         );
 
         startActivity(intent);
+
         finish();
     }
 
@@ -313,9 +315,11 @@ public class StatisticsActivity extends AppCompatActivity {
     protected void onDestroy() {
 
         if (databaseHelper != null) {
+
             databaseHelper.close();
         }
 
         super.onDestroy();
     }
 }
+

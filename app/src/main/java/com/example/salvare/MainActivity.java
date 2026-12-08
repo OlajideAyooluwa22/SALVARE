@@ -4,389 +4,420 @@ import android.content.Intent;
 import android.database.Cursor;
 import android.graphics.Color;
 import android.os.Bundle;
-import android.view.LayoutInflater;
+import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
-
 import com.github.mikephil.charting.charts.BarChart;
-import com.github.mikephil.charting.data.BarEntry;
+import com.github.mikephil.charting.components.XAxis;
 import com.github.mikephil.charting.data.BarData;
 import com.github.mikephil.charting.data.BarDataSet;
+import com.github.mikephil.charting.data.BarEntry;
 import com.github.mikephil.charting.formatter.IndexAxisValueFormatter;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity {
 
-    DatabaseHelper databaseHelper;
+    private DatabaseHelper databaseHelper;
 
-    TextView balanceText, incomeText, expenseText;
+    private TextView balanceText;
+    private TextView incomeText;
+    private TextView expenseText;
+
+    private LinearLayout recentTransactionsContainer;
+    private BarChart weeklySpendingChart;
+    private BottomNavigationView bottomNavigation;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+
         super.onCreate(savedInstanceState);
+
         setContentView(R.layout.activity_main);
-        float[] weeklySpending = {
-                20f, 45f, 15f, 60f, 35f, 80f, 25f
-        };
 
-        setupWeeklySpendingChart(weeklySpending);
-
-        // Initialise database
         databaseHelper = new DatabaseHelper(this);
 
-        // Connect TextViews to XML
         balanceText = findViewById(R.id.balanceText);
         incomeText = findViewById(R.id.incomeText);
         expenseText = findViewById(R.id.expenseText);
 
-        // Connect buttons to XML
+        recentTransactionsContainer =
+                findViewById(R.id.recentTransactionsContainer);
+
+        weeklySpendingChart =
+                findViewById(R.id.weeklySpendingChart);
+
+        bottomNavigation =
+                findViewById(R.id.bottomNavigation);
+
         Button addButton = findViewById(R.id.addButton);
         Button historyButton = findViewById(R.id.historyButton);
 
-        // Add Transaction button
-        addButton.setOnClickListener(v -> {
-            Intent intent = new Intent(
-                    MainActivity.this,
-                    AddTransactionActivity.class
-            );
-            startActivity(intent);
-        });
+        addButton.setOnClickListener(v ->
+                startActivity(new Intent(
+                        this,
+                        AddTransactionActivity.class
+                ))
+        );
 
-        // Transaction History button
-        historyButton.setOnClickListener(v -> {
-            Intent intent = new Intent(
-                    MainActivity.this,
-                    HistoryActivity.class
-            );
-            startActivity(intent);
-        });
+        historyButton.setOnClickListener(v ->
+                openPage(HistoryActivity.class)
+        );
 
-        // Bottom Navigation Bar
-        BottomNavigationView bottomNavigation =
-                findViewById(R.id.bottomNavigation);
+        setupBottomNavigation();
+
+        Log.d("Salvare", "Dashboard loaded successfully");
+    }
+
+    @Override
+    protected void onResume() {
+
+        super.onResume();
+
+        bottomNavigation.setSelectedItemId(R.id.nav_home);
+
+        updateDashboard();
+    }
+
+    private void setupBottomNavigation() {
 
         bottomNavigation.setSelectedItemId(R.id.nav_home);
 
         bottomNavigation.setOnItemSelectedListener(item -> {
 
-            int itemId = item.getItemId();
+            int id = item.getItemId();
 
-            if (itemId == R.id.nav_home) {
-                return true;
-            }
-
-            if (itemId == R.id.nav_transactions) {
-                startActivity(new Intent(
-                        MainActivity.this,
-                        HistoryActivity.class
-                ));
-                return true;
-            }
-            else if (itemId == R.id.nav_statistics) {
-
-                Intent intent = new Intent(
-                        this,
-                        StatisticsActivity.class
-                );
-
-                intent.setFlags(
-                        Intent.FLAG_ACTIVITY_CLEAR_TOP |
-                                Intent.FLAG_ACTIVITY_SINGLE_TOP
-                );
-
-                startActivity(intent);
+            if (id == R.id.nav_home) {
 
                 return true;
-            }
 
+            } else if (id == R.id.nav_transactions) {
 
+                openPage(HistoryActivity.class);
 
+            } else if (id == R.id.nav_statistics) {
 
-            else if (itemId == R.id.nav_profile) {
+                openPage(StatisticsActivity.class);
 
-                Intent intent = new Intent(
-                        this,
-                        ProfileActivity.class
-                );
+            } else if (id == R.id.nav_profile) {
 
-                intent.setFlags(
-                        Intent.FLAG_ACTIVITY_CLEAR_TOP |
-                                Intent.FLAG_ACTIVITY_SINGLE_TOP
-                );
-
-                startActivity(intent);
-
-                return true;
+                openPage(ProfileActivity.class);
             }
 
             return false;
         });
-
-        // Display dashboard information
-        updateDashboard();
     }
 
-    @Override
-    protected void onResume() {
-        super.onResume();
+    private void openPage(Class<?> activity) {
 
-        if (databaseHelper != null) {
-            updateDashboard();
-        }
+        Intent intent = new Intent(this, activity);
+
+        intent.setFlags(
+                Intent.FLAG_ACTIVITY_CLEAR_TOP |
+                        Intent.FLAG_ACTIVITY_SINGLE_TOP
+        );
+
+        startActivity(intent);
     }
 
-    // Update income, expenses, balance and transactions
     private void updateDashboard() {
-
-        double income = databaseHelper.getTotal("Income");
-        double expenses = databaseHelper.getTotal("Expense");
-
-        double balance = income - expenses;
-
-        // Display total income
-        incomeText.setText(String.format(
-                Locale.UK,
-                "Total Income: €%.2f",
-                income
-        ));
-
-        // Display total expenses
-        expenseText.setText(String.format(
-                Locale.UK,
-                "Total Expenses: €%.2f",
-                expenses
-        ));
-
-        // Display balance
-        balanceText.setText(String.format(
-                Locale.UK,
-                "Balance: €%.2f",
-                balance
-        ));
-
-        // Retrieve saved transactions from SQLite
-        Cursor cursor = databaseHelper.getAllTransactions();
-
-        // Display recent transactions
-        displayRecentTransactions(cursor);
-
-        // Initialise weekly spending chart
-        // Replace these placeholder values with actual weekly totals.
-        float[] weeklySpending = {
-                0f, 0f, 0f, 0f, 0f, 0f, 0f
-        };
-
-        setupWeeklySpendingChart(weeklySpending);
-    }
-
-    // Display the latest 5 transactions
-    private void displayRecentTransactions(Cursor cursor) {
-
-        LinearLayout container =
-                findViewById(R.id.recentTransactionsContainer);
-
-        container.removeAllViews();
 
         try {
 
-            int count = cursor.getCount();
+            double income = databaseHelper.getTotal("Income");
+            double expenses = databaseHelper.getTotal("Expense");
+            double balance = income - expenses;
 
-            // Show latest 5 transactions
-            int start = Math.max(0, count - 5);
+            incomeText.setText(formatCurrency(income));
+            expenseText.setText(formatCurrency(expenses));
+            balanceText.setText(formatCurrency(balance));
 
-            if (cursor.moveToPosition(start)) {
+        } catch (Exception e) {
 
-                int displayed = 0;
+            Log.e("Salvare", "Balance loading error", e);
 
-                do {
+            Toast.makeText(
+                    this,
+                    "Unable to load financial totals",
+                    Toast.LENGTH_SHORT
+            ).show();
+        }
 
-                    // Load transaction card layout
-                    View card = LayoutInflater.from(this)
-                            .inflate(
-                                    R.layout.item_transaction,
-                                    container,
-                                    false
-                            );
+        try {
 
-                    // Connect card TextViews
-                    TextView description =
-                            card.findViewById(
-                                    R.id.transactionDescription
-                            );
+            displayRecentTransactions();
 
-                    TextView details =
-                            card.findViewById(
-                                    R.id.transactionDetails
-                            );
+        } catch (Exception e) {
 
-                    TextView amount =
-                            card.findViewById(
-                                    R.id.transactionAmount
-                            );
+            Log.e("Salvare", "Transaction loading error", e);
+        }
 
-                    // Get transaction description
-                    description.setText(
-                            cursor.getString(
-                                    cursor.getColumnIndexOrThrow(
-                                            "description"
-                                    )
-                            )
-                    );
+        try {
 
-                    // Get category and date
-                    String category = cursor.getString(
-                            cursor.getColumnIndexOrThrow("category")
-                    );
+            setupWeeklySpendingChart(getWeeklySpending());
 
-                    String date = cursor.getString(
-                            cursor.getColumnIndexOrThrow("date")
-                    );
+        } catch (Exception e) {
 
-                    details.setText(category + " • " + date);
-
-                    // Get transaction amount
-                    double value = cursor.getDouble(
-                            cursor.getColumnIndexOrThrow("amount")
-                    );
-
-                    // Get transaction type
-                    String type = cursor.getString(
-                            cursor.getColumnIndexOrThrow("type")
-                    );
-
-                    // Display income or expense
-                    if ("Expense".equalsIgnoreCase(type)) {
-
-                        amount.setText(String.format(
-                                Locale.UK,
-                                "-€%.2f",
-                                value
-                        ));
-
-                        amount.setTextColor(
-                                Color.parseColor("#FF8277")
-                        );
-
-                    } else {
-
-                        amount.setText(String.format(
-                                Locale.UK,
-                                "+€%.2f",
-                                value
-                        ));
-
-                        amount.setTextColor(
-                                Color.parseColor("#C4F500")
-                        );
-                    }
-
-                    // Add transaction card to dashboard
-                    container.addView(card);
-
-                    displayed++;
-
-                } while (cursor.moveToNext() && displayed < 5);
-            }
-
-        } finally {
-            cursor.close();
+            Log.e("Salvare", "Chart loading error", e);
         }
     }
 
-    // Setup weekly spending bar chart
-    private void setupWeeklySpendingChart(
-            float[] weeklySpending) {
+    private String formatCurrency(double amount) {
 
-        BarChart chart =
-                findViewById(R.id.weeklySpendingChart);
+        return String.format(
+                Locale.UK,
+                "€%,.2f",
+                amount
+        );
+    }
 
-        ArrayList<BarEntry> entries =
-                new ArrayList<>();
+    private void displayRecentTransactions() {
 
-        // Create chart entries
-        for (int i = 0; i < weeklySpending.length; i++) {
+        recentTransactionsContainer.removeAllViews();
 
-            entries.add(new BarEntry(
-                    i,
-                    weeklySpending[i]
-            ));
+        try (Cursor cursor =
+                     databaseHelper.getReadableDatabase().rawQuery(
+                             "SELECT * FROM transactions " +
+                                     "ORDER BY id DESC LIMIT 5",
+                             null
+                     )) {
+
+            while (cursor.moveToNext()) {
+
+                View card = getLayoutInflater().inflate(
+                        R.layout.item_transaction,
+                        recentTransactionsContainer,
+                        false
+                );
+
+                TextView description = card.findViewById(
+                        R.id.transactionDescription
+                );
+
+                TextView details = card.findViewById(
+                        R.id.transactionDetails
+                );
+
+                TextView amount = card.findViewById(
+                        R.id.transactionAmount
+                );
+
+                String descriptionValue = cursor.getString(
+                        cursor.getColumnIndexOrThrow("description")
+                );
+
+                String category = cursor.getString(
+                        cursor.getColumnIndexOrThrow("category")
+                );
+
+                String date = cursor.getString(
+                        cursor.getColumnIndexOrThrow("date")
+                );
+
+                String type = cursor.getString(
+                        cursor.getColumnIndexOrThrow("type")
+                );
+
+                double value = cursor.getDouble(
+                        cursor.getColumnIndexOrThrow("amount")
+                );
+
+                if (descriptionValue == null ||
+                        descriptionValue.trim().isEmpty()) {
+
+                    descriptionValue = category;
+                }
+
+                description.setText(descriptionValue);
+
+                details.setText(category + " • " + date);
+
+                if ("Expense".equalsIgnoreCase(type)) {
+
+                    amount.setText("-" + formatCurrency(value));
+                    amount.setTextColor(
+                            Color.parseColor("#FF8277")
+                    );
+
+                } else {
+
+                    amount.setText("+" + formatCurrency(value));
+                    amount.setTextColor(
+                            Color.parseColor("#C4F500")
+                    );
+                }
+
+                recentTransactionsContainer.addView(card);
+            }
         }
 
-        // Create dataset
-        BarDataSet dataSet = new BarDataSet(
-                entries,
-                "Weekly Spending (€)"
-        );
+        if (recentTransactionsContainer.getChildCount() == 0) {
 
-        // Chart bar colour
-        dataSet.setColor(
-                Color.parseColor("#C4F500")
-        );
+            TextView empty = new TextView(this);
 
-        // Value text colour
+            empty.setText(
+                    "No transactions yet. Add your first transaction!"
+            );
+
+            empty.setTextColor(Color.parseColor("#999F96"));
+            empty.setTextSize(14);
+            empty.setPadding(0, 20, 0, 20);
+
+            recentTransactionsContainer.addView(empty);
+        }
+    }
+
+    private float[] getWeeklySpending() {
+
+        float[] spending = new float[7];
+
+        SimpleDateFormat format =
+                new SimpleDateFormat("dd/MM/yyyy", Locale.UK);
+
+        format.setLenient(false);
+
+        Calendar start = Calendar.getInstance();
+
+        int offset =
+                (start.get(Calendar.DAY_OF_WEEK) + 5) % 7;
+
+        start.add(Calendar.DAY_OF_MONTH, -offset);
+
+        start.set(Calendar.HOUR_OF_DAY, 0);
+        start.set(Calendar.MINUTE, 0);
+        start.set(Calendar.SECOND, 0);
+        start.set(Calendar.MILLISECOND, 0);
+
+        Calendar end = (Calendar) start.clone();
+
+        end.add(Calendar.DAY_OF_MONTH, 7);
+
+        try (Cursor cursor =
+                     databaseHelper.getReadableDatabase().rawQuery(
+                             "SELECT amount, date FROM transactions " +
+                                     "WHERE LOWER(type) = 'expense'",
+                             null
+                     )) {
+
+            while (cursor.moveToNext()) {
+
+                try {
+
+                    String dateString = cursor.getString(1);
+
+                    if (dateString == null) {
+                        continue;
+                    }
+
+                    Date date = format.parse(dateString);
+
+                    if (date == null ||
+                            date.before(start.getTime()) ||
+                            !date.before(end.getTime())) {
+
+                        continue;
+                    }
+
+                    Calendar day = Calendar.getInstance();
+
+                    day.setTime(date);
+
+                    int index =
+                            (day.get(Calendar.DAY_OF_WEEK) + 5) % 7;
+
+                    spending[index] += cursor.getFloat(0);
+
+                } catch (Exception e) {
+
+                    Log.e("Salvare", "Invalid date", e);
+                }
+            }
+        }
+
+        return spending;
+    }
+
+    private void setupWeeklySpendingChart(float[] spending) {
+
+        ArrayList<BarEntry> entries = new ArrayList<>();
+
+        for (int i = 0; i < spending.length; i++) {
+
+            entries.add(new BarEntry(i, spending[i]));
+        }
+
+        BarDataSet dataSet =
+                new BarDataSet(entries, "Weekly Expenses (€)");
+
+        dataSet.setColor(Color.parseColor("#C4F500"));
         dataSet.setValueTextColor(Color.WHITE);
+        dataSet.setValueTextSize(10f);
 
-        dataSet.setValueTextSize(12f);
+        BarData data = new BarData(dataSet);
 
-        // Create bar data
-        BarData barData = new BarData(dataSet);
+        data.setBarWidth(0.55f);
 
-        barData.setBarWidth(0.5f);
+        weeklySpendingChart.setData(data);
 
-        chart.setData(barData);
-
-        // Days of the week
         String[] days = {
-                "Mon", "Tue", "Wed",
-                "Thu", "Fri", "Sat", "Sun"
+                "Mon", "Tue", "Wed", "Thu",
+                "Fri", "Sat", "Sun"
         };
 
-        // Configure X axis
-        chart.getXAxis().setValueFormatter(
+        XAxis xAxis = weeklySpendingChart.getXAxis();
+
+        xAxis.setValueFormatter(
                 new IndexAxisValueFormatter(days)
         );
 
-        chart.getXAxis().setGranularity(1f);
+        xAxis.setPosition(XAxis.XAxisPosition.BOTTOM);
+        xAxis.setGranularity(1f);
+        xAxis.setLabelCount(7);
+        xAxis.setTextColor(Color.WHITE);
+        xAxis.setDrawGridLines(false);
 
-        chart.getXAxis().setGranularityEnabled(true);
+        weeklySpendingChart.getAxisLeft()
+                .setTextColor(Color.WHITE);
 
-        chart.getXAxis().setLabelCount(7);
+        weeklySpendingChart.getAxisLeft()
+                .setAxisMinimum(0f);
 
-        chart.getXAxis().setPosition(
-                com.github.mikephil.charting.components
-                        .XAxis.XAxisPosition.BOTTOM
-        );
+        weeklySpendingChart.getAxisRight()
+                .setEnabled(false);
 
-        chart.getXAxis().setTextColor(Color.WHITE);
+        weeklySpendingChart.getDescription()
+                .setEnabled(false);
 
-        // Configure Y axis
-        chart.getAxisLeft().setTextColor(Color.WHITE);
+        weeklySpendingChart.getLegend()
+                .setTextColor(Color.WHITE);
 
-        chart.getAxisRight().setEnabled(false);
+        weeklySpendingChart.setDrawGridBackground(false);
+        weeklySpendingChart.setDoubleTapToZoomEnabled(false);
+        weeklySpendingChart.setScaleEnabled(false);
+        weeklySpendingChart.setFitBars(true);
+        weeklySpendingChart.notifyDataSetChanged();
+        weeklySpendingChart.invalidate();
+    }
 
-        // Chart appearance
-        chart.getDescription().setEnabled(false);
+    @Override
+    protected void onDestroy() {
 
-        chart.getLegend().setTextColor(Color.WHITE);
+        if (databaseHelper != null) {
 
-        chart.setDrawGridBackground(false);
+            databaseHelper.close();
+        }
 
-        chart.setFitBars(true);
-
-        // Animate chart
-        chart.animateY(800);
-
-        // Refresh chart
-        chart.invalidate();
+        super.onDestroy();
     }
 }
-
-

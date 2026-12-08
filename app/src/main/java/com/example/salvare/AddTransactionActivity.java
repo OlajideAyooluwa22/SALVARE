@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
@@ -28,8 +29,12 @@ public class AddTransactionActivity extends AppCompatActivity {
 
     private DatabaseHelper databaseHelper;
 
-    private EditText amountInput, descriptionInput;
-    private Spinner typeSpinner, categorySpinner;
+    private EditText amountInput;
+    private EditText descriptionInput;
+
+    private Spinner typeSpinner;
+    private Spinner categorySpinner;
+
     private ImageView receiptImage;
 
     private ActivityResultLauncher<Void> cameraLauncher;
@@ -38,28 +43,25 @@ public class AddTransactionActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
 
         super.onCreate(savedInstanceState);
+
         setContentView(R.layout.activity_add_transaction);
 
-        // Database connection
         databaseHelper = new DatabaseHelper(this);
 
-        // Connect XML elements
         amountInput = findViewById(R.id.amountInput);
         descriptionInput = findViewById(R.id.descriptionInput);
+
         typeSpinner = findViewById(R.id.typeSpinner);
         categorySpinner = findViewById(R.id.categorySpinner);
+
         receiptImage = findViewById(R.id.receiptImage);
 
         Button saveButton = findViewById(R.id.saveButton);
         Button cameraButton = findViewById(R.id.cameraButton);
 
-        // Set up dropdown menus
         setupSpinners();
-
-        // Set up bottom navigation
         setupBottomNavigation();
 
-        // Receipt camera functionality
         cameraLauncher = registerForActivityResult(
                 new ActivityResultContracts.TakePicturePreview(),
                 (Bitmap bitmap) -> {
@@ -77,7 +79,6 @@ public class AddTransactionActivity extends AppCompatActivity {
                 }
         );
 
-        // Open camera
         cameraButton.setOnClickListener(v -> {
 
             try {
@@ -94,42 +95,24 @@ public class AddTransactionActivity extends AppCompatActivity {
             }
         });
 
-        // Save transaction
         saveButton.setOnClickListener(v -> saveTransaction());
     }
 
-    // Transaction dropdown menus
     private void setupSpinners() {
 
-        String[] transactionTypes = {
-                "Income",
-                "Expense"
-        };
+        String[] types = getResources()
+                .getStringArray(R.array.transaction_types);
 
-        String[] categories = {
-                "Food",
-                "Shopping",
-                "Transport",
-                "Rent",
-                "Bills",
-                "Salary",
-                "Savings",
-                "Entertainment",
-                "Education",
-                "Health",
-                "Other"
-        };
+        String[] categories = getResources()
+                .getStringArray(R.array.categories);
 
-        typeSpinner.setAdapter(
-                createDarkAdapter(transactionTypes)
-        );
+        typeSpinner.setAdapter(createDarkAdapter(types));
 
         categorySpinner.setAdapter(
                 createDarkAdapter(categories)
         );
     }
 
-    // Dark theme dropdown adapter
     private ArrayAdapter<String> createDarkAdapter(
             String[] items) {
 
@@ -146,18 +129,17 @@ public class AddTransactionActivity extends AppCompatActivity {
                             View convertView,
                             ViewGroup parent) {
 
-                        View view = super.getView(
-                                position,
-                                convertView,
-                                parent
-                        );
-
-                        TextView textView = (TextView) view;
+                        TextView textView = (TextView)
+                                super.getView(
+                                        position,
+                                        convertView,
+                                        parent
+                                );
 
                         textView.setTextColor(Color.WHITE);
                         textView.setTextSize(16);
 
-                        return view;
+                        return textView;
                     }
 
                     @Override
@@ -166,13 +148,12 @@ public class AddTransactionActivity extends AppCompatActivity {
                             View convertView,
                             ViewGroup parent) {
 
-                        View view = super.getDropDownView(
-                                position,
-                                convertView,
-                                parent
-                        );
-
-                        TextView textView = (TextView) view;
+                        TextView textView = (TextView)
+                                super.getDropDownView(
+                                        position,
+                                        convertView,
+                                        parent
+                                );
 
                         textView.setTextColor(Color.WHITE);
 
@@ -180,7 +161,7 @@ public class AddTransactionActivity extends AppCompatActivity {
                                 Color.parseColor("#252A23")
                         );
 
-                        return view;
+                        return textView;
                     }
                 };
 
@@ -191,99 +172,53 @@ public class AddTransactionActivity extends AppCompatActivity {
         return adapter;
     }
 
-    // Bottom navigation functionality
     private void setupBottomNavigation() {
 
-        BottomNavigationView bottomNavigation =
+        BottomNavigationView navigation =
                 findViewById(R.id.bottomNavigation);
 
-        // Highlight Transactions
-        bottomNavigation.setSelectedItemId(
-                R.id.nav_transactions
-        );
+        navigation.setSelectedItemId(R.id.nav_transactions);
 
-        bottomNavigation.setOnItemSelectedListener(item -> {
+        navigation.setOnItemSelectedListener(item -> {
 
             int id = item.getItemId();
 
-            // Home page
             if (id == R.id.nav_home) {
 
-                Intent intent = new Intent(
-                        AddTransactionActivity.this,
-                        MainActivity.class
-                );
+                openPage(MainActivity.class);
 
-                intent.setFlags(
-                        Intent.FLAG_ACTIVITY_CLEAR_TOP |
-                                Intent.FLAG_ACTIVITY_SINGLE_TOP
-                );
-
-                startActivity(intent);
-                finish();
-
-                return true;
-
-                // Transactions page
             } else if (id == R.id.nav_transactions) {
 
-                openTransactionHistory();
+                openPage(HistoryActivity.class);
 
-                return true;
-
-                // Statistics page
             } else if (id == R.id.nav_statistics) {
 
-                Intent intent = new Intent(
-                        this,
-                        StatisticsActivity.class
-                );
+                openPage(StatisticsActivity.class);
 
-                intent.setFlags(
-                        Intent.FLAG_ACTIVITY_CLEAR_TOP |
-                                Intent.FLAG_ACTIVITY_SINGLE_TOP
-                );
+            } else if (id == R.id.nav_profile) {
 
-                startActivity(intent);
+                openPage(ProfileActivity.class);
 
-                return true;
-            }else if (id == R.id.nav_profile) {
+            } else {
 
-                    Intent intent = new Intent(
-                            this,
-                            ProfileActivity.class
-                    );
-
-                    intent.setFlags(
-                            Intent.FLAG_ACTIVITY_CLEAR_TOP |
-                                    Intent.FLAG_ACTIVITY_SINGLE_TOP
-                    );
-
-                    startActivity(intent);
-
-                    return true;
-                }
+                return false;
+            }
 
             return false;
         });
 
-        // Open Transactions when already selected
-        bottomNavigation.setOnItemReselectedListener(item -> {
+        navigation.setOnItemReselectedListener(item -> {
 
             if (item.getItemId() == R.id.nav_transactions) {
 
-                openTransactionHistory();
+                openPage(HistoryActivity.class);
             }
         });
     }
 
-    // Open transaction history
-    private void openTransactionHistory() {
+    private void openPage(Class<?> activity) {
 
-        Intent intent = new Intent(
-                AddTransactionActivity.this,
-                HistoryActivity.class
-        );
+        Intent intent = new Intent(this, activity);
 
         intent.setFlags(
                 Intent.FLAG_ACTIVITY_CLEAR_TOP |
@@ -291,10 +226,10 @@ public class AddTransactionActivity extends AppCompatActivity {
         );
 
         startActivity(intent);
+
         finish();
     }
 
-    // Save transaction to SQLite database
     private void saveTransaction() {
 
         String amountText =
@@ -303,7 +238,6 @@ public class AddTransactionActivity extends AppCompatActivity {
         String description =
                 descriptionInput.getText().toString().trim();
 
-        // Validate empty amount
         if (amountText.isEmpty()) {
 
             amountInput.setError("Enter an amount");
@@ -314,7 +248,6 @@ public class AddTransactionActivity extends AppCompatActivity {
 
         double amount;
 
-        // Validate numeric amount
         try {
 
             amount = Double.parseDouble(amountText);
@@ -327,13 +260,12 @@ public class AddTransactionActivity extends AppCompatActivity {
             return;
         }
 
-        // Validate positive amount
         if (amount <= 0 ||
                 Double.isNaN(amount) ||
                 Double.isInfinite(amount)) {
 
             amountInput.setError(
-                    "Enter a valid amount greater than zero"
+                    "Amount must be greater than zero"
             );
 
             amountInput.requestFocus();
@@ -341,47 +273,69 @@ public class AddTransactionActivity extends AppCompatActivity {
             return;
         }
 
-        // Get selected transaction details
         String type =
                 typeSpinner.getSelectedItem().toString();
 
         String category =
                 categorySpinner.getSelectedItem().toString();
 
-        // Generate current date
         String date = new SimpleDateFormat(
                 "dd/MM/yyyy",
                 Locale.UK
         ).format(new Date());
 
-        // Save transaction to database
-        boolean saved = databaseHelper.addTransaction(
-                type,
-                amount,
-                category,
-                description,
-                date
-        );
+        try {
 
-        if (saved) {
+            boolean saved = databaseHelper.addTransaction(
+                    type,
+                    amount,
+                    category,
+                    description,
+                    date
+            );
+
+            if (saved) {
+
+                Toast.makeText(
+                        this,
+                        "Transaction saved successfully!",
+                        Toast.LENGTH_SHORT
+                ).show();
+
+                finish();
+
+            } else {
+
+                Toast.makeText(
+                        this,
+                        "Could not save transaction",
+                        Toast.LENGTH_SHORT
+                ).show();
+            }
+
+        } catch (Exception e) {
+
+            Log.e("Salvare", "Saving transaction failed", e);
 
             Toast.makeText(
                     this,
-                    "Transaction saved!",
-                    Toast.LENGTH_SHORT
-            ).show();
-
-            finish();
-
-        } else {
-
-            Toast.makeText(
-                    this,
-                    "Could not save transaction",
+                    "Database error. Please try again.",
                     Toast.LENGTH_SHORT
             ).show();
         }
     }
+
+    @Override
+    protected void onDestroy() {
+
+        if (databaseHelper != null) {
+
+            databaseHelper.close();
+        }
+
+        super.onDestroy();
+    }
 }
+
 
 

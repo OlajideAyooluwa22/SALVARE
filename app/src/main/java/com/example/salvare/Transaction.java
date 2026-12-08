@@ -1,6 +1,5 @@
 package com.example.salvare;
 
-
 public class Transaction {
 
     private String description;
@@ -8,10 +7,11 @@ public class Transaction {
     private String date;
     private double amount;
 
-    public Transaction(String description,
-                       String category,
-                       String date,
-                       double amount) {
+    public Transaction(
+            String description,
+            String category,
+            String date,
+            double amount) {
 
         this.description = description;
         this.category = category;

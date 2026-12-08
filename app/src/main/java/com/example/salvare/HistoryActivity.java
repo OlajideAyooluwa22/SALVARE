@@ -2,9 +2,9 @@ package com.example.salvare;
 
 import android.content.Intent;
 import android.database.Cursor;
-import android.database.sqlite.SQLiteDatabase;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
@@ -29,62 +29,50 @@ public class HistoryActivity extends AppCompatActivity {
     private TextView transactionCount;
     private TextView emptyMessage;
 
+    private BottomNavigationView navigation;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
 
         super.onCreate(savedInstanceState);
+
         setContentView(R.layout.activity_history);
 
-        // Connect to SQLite database
         databaseHelper = new DatabaseHelper(this);
 
-        // Connect XML elements
         transactionContainer =
                 findViewById(R.id.transactionContainer);
 
-        historyIncome =
-                findViewById(R.id.historyIncome);
+        historyIncome = findViewById(R.id.historyIncome);
+        historyExpenses = findViewById(R.id.historyExpenses);
+        historyBalance = findViewById(R.id.historyBalance);
 
-        historyExpenses =
-                findViewById(R.id.historyExpenses);
-
-        historyBalance =
-                findViewById(R.id.historyBalance);
-
-        transactionCount =
-                findViewById(R.id.transactionCount);
-
-        emptyMessage =
-                findViewById(R.id.emptyMessage);
+        transactionCount = findViewById(R.id.transactionCount);
+        emptyMessage = findViewById(R.id.emptyMessage);
 
         Button addNewTransaction =
                 findViewById(R.id.addNewTransaction);
 
-        // Open Add Transaction page
-        addNewTransaction.setOnClickListener(v -> {
+        addNewTransaction.setOnClickListener(v ->
+                startActivity(new Intent(
+                        this,
+                        AddTransactionActivity.class
+                ))
+        );
 
-            Intent intent = new Intent(
-                    HistoryActivity.this,
-                    AddTransactionActivity.class
-            );
-
-            startActivity(intent);
-        });
-
-        // Connect bottom navigation
         setupBottomNavigation();
     }
 
-    // Refresh history whenever the page opens
     @Override
     protected void onResume() {
 
         super.onResume();
 
+        navigation.setSelectedItemId(R.id.nav_transactions);
+
         loadTransactions();
     }
 
-    // Load saved transactions
     private void loadTransactions() {
 
         transactionContainer.removeAllViews();
@@ -94,15 +82,8 @@ public class HistoryActivity extends AppCompatActivity {
 
         int count = 0;
 
-        SQLiteDatabase db =
-                databaseHelper.getReadableDatabase();
-
-        try (Cursor cursor = db.rawQuery(
-                "SELECT id, type, amount, category, " +
-                        "description, date FROM transactions " +
-                        "ORDER BY id DESC",
-                null
-        )) {
+        try (Cursor cursor =
+                     databaseHelper.getAllTransactions()) {
 
             while (cursor.moveToNext()) {
 
@@ -126,7 +107,6 @@ public class HistoryActivity extends AppCompatActivity {
                         cursor.getColumnIndexOrThrow("date")
                 );
 
-                // Calculate financial totals
                 if ("Income".equalsIgnoreCase(type)) {
 
                     totalIncome += amount;
@@ -136,7 +116,6 @@ public class HistoryActivity extends AppCompatActivity {
                     totalExpenses += amount;
                 }
 
-                // Create transaction card
                 addTransactionCard(
                         type,
                         amount,
@@ -150,17 +129,7 @@ public class HistoryActivity extends AppCompatActivity {
 
         } catch (Exception e) {
 
-            Toast.makeText(
-                    this,
-                    "Could not load transactions",
-                    Toast.LENGTH_SHORT
-            ).show();
-
-            android.util.Log.e(
-                    "HistoryActivity",
-                    "Error loading transactions",
-                    e
-            );
+            Log.e("Salvare", "History loading failed", e);
 
             transactionContainer.removeAllViews();
 
@@ -175,47 +144,38 @@ public class HistoryActivity extends AppCompatActivity {
             historyBalance.setText("—");
             transactionCount.setText("UNAVAILABLE");
 
+            Toast.makeText(
+                    this,
+                    "Could not load transactions",
+                    Toast.LENGTH_SHORT
+            ).show();
+
             return;
         }
 
-        // Calculate available balance
         double balance = totalIncome - totalExpenses;
 
-        historyIncome.setText(
-                formatCurrency(totalIncome)
-        );
+        historyIncome.setText(formatCurrency(totalIncome));
 
         historyExpenses.setText(
                 formatCurrency(totalExpenses)
         );
 
-        historyBalance.setText(
-                formatCurrency(balance)
+        historyBalance.setText(formatCurrency(balance));
+
+        historyBalance.setTextColor(
+                balance < 0
+                        ? Color.parseColor("#FF8585")
+                        : Color.WHITE
         );
 
-        // Display negative balance in red
-        if (balance < 0) {
-
-            historyBalance.setTextColor(
-                    Color.parseColor("#FF8585")
-            );
-
-        } else {
-
-            historyBalance.setTextColor(Color.WHITE);
-        }
-
-        // Update transaction count
         transactionCount.setText(
                 count + (count == 1 ? " RECORD" : " RECORDS")
         );
 
-        // Display empty message when necessary
         if (count == 0) {
 
-            emptyMessage.setText(
-                    "No transactions recorded yet"
-            );
+            emptyMessage.setText("No transactions recorded yet");
 
             emptyMessage.setVisibility(View.VISIBLE);
 
@@ -225,7 +185,6 @@ public class HistoryActivity extends AppCompatActivity {
         }
     }
 
-    // Create individual transaction cards
     private void addTransactionCard(
             String type,
             double amount,
@@ -233,39 +192,27 @@ public class HistoryActivity extends AppCompatActivity {
             String description,
             String date) {
 
-        View transactionView =
-                getLayoutInflater().inflate(
-                        R.layout.item_history_transaction,
-                        transactionContainer,
-                        false
-                );
+        View card = getLayoutInflater().inflate(
+                R.layout.item_history_transaction,
+                transactionContainer,
+                false
+        );
 
         TextView iconText =
-                transactionView.findViewById(
-                        R.id.historyIcon
-                );
+                card.findViewById(R.id.historyIcon);
 
         TextView descriptionText =
-                transactionView.findViewById(
-                        R.id.historyDescription
-                );
+                card.findViewById(R.id.historyDescription);
 
         TextView categoryText =
-                transactionView.findViewById(
-                        R.id.historyCategory
-                );
+                card.findViewById(R.id.historyCategory);
 
         TextView dateText =
-                transactionView.findViewById(
-                        R.id.historyDate
-                );
+                card.findViewById(R.id.historyDate);
 
         TextView amountText =
-                transactionView.findViewById(
-                        R.id.historyAmount
-                );
+                card.findViewById(R.id.historyAmount);
 
-        // Display transaction information
         if (description == null ||
                 description.trim().isEmpty()) {
 
@@ -279,12 +226,9 @@ public class HistoryActivity extends AppCompatActivity {
         categoryText.setText(category);
         dateText.setText(date);
 
-        // Income styling
         if ("Income".equalsIgnoreCase(type)) {
 
-            amountText.setText(
-                    "+" + formatCurrency(amount)
-            );
+            amountText.setText("+" + formatCurrency(amount));
 
             amountText.setTextColor(
                     Color.parseColor("#C4F500")
@@ -296,12 +240,9 @@ public class HistoryActivity extends AppCompatActivity {
                     Color.parseColor("#C4F500")
             );
 
-            // Expense styling
         } else if ("Expense".equalsIgnoreCase(type)) {
 
-            amountText.setText(
-                    "-" + formatCurrency(amount)
-            );
+            amountText.setText("-" + formatCurrency(amount));
 
             amountText.setTextColor(
                     Color.parseColor("#FF8585")
@@ -316,16 +257,15 @@ public class HistoryActivity extends AppCompatActivity {
         } else {
 
             amountText.setText(formatCurrency(amount));
+
             amountText.setTextColor(Color.WHITE);
+
             iconText.setText("•");
-            iconText.setTextColor(Color.WHITE);
         }
 
-        // Add card to transaction list
-        transactionContainer.addView(transactionView);
+        transactionContainer.addView(card);
     }
 
-    // Format money in euros
     private String formatCurrency(double amount) {
 
         return String.format(
@@ -335,79 +275,49 @@ public class HistoryActivity extends AppCompatActivity {
         );
     }
 
-    // Bottom navigation functionality
     private void setupBottomNavigation() {
 
-        BottomNavigationView bottomNavigation =
-                findViewById(R.id.bottomNavigation);
+        navigation = findViewById(R.id.bottomNavigation);
 
-        // Highlight Transactions
-        bottomNavigation.setSelectedItemId(
-                R.id.nav_transactions
-        );
+        navigation.setSelectedItemId(R.id.nav_transactions);
 
-        bottomNavigation.setOnItemSelectedListener(item -> {
+        navigation.setOnItemSelectedListener(item -> {
 
             int id = item.getItemId();
 
-            // Home page
-            if (id == R.id.nav_home) {
-
-                Intent intent = new Intent(
-                        HistoryActivity.this,
-                        MainActivity.class
-                );
-
-                intent.setFlags(
-                        Intent.FLAG_ACTIVITY_CLEAR_TOP |
-                                Intent.FLAG_ACTIVITY_SINGLE_TOP
-                );
-
-                startActivity(intent);
-                finish();
+            if (id == R.id.nav_transactions) {
 
                 return true;
 
-                // Already on Transactions page
-            } else if (id == R.id.nav_transactions) {
+            } else if (id == R.id.nav_home) {
 
-                return true;
+                openPage(MainActivity.class);
 
-                // Statistics page
             } else if (id == R.id.nav_statistics) {
 
-                Intent intent = new Intent(
-                        this,
-                        StatisticsActivity.class
-                );
+                openPage(StatisticsActivity.class);
 
-                intent.setFlags(
-                        Intent.FLAG_ACTIVITY_CLEAR_TOP |
-                                Intent.FLAG_ACTIVITY_SINGLE_TOP
-                );
-
-                startActivity(intent);
-
-                return true;
             } else if (id == R.id.nav_profile) {
 
-                Intent intent = new Intent(
-                        this,
-                        ProfileActivity.class
-                );
-
-                intent.setFlags(
-                        Intent.FLAG_ACTIVITY_CLEAR_TOP |
-                                Intent.FLAG_ACTIVITY_SINGLE_TOP
-                );
-
-                startActivity(intent);
-
-                return true;
+                openPage(ProfileActivity.class);
             }
 
             return false;
         });
+    }
+
+    private void openPage(Class<?> activity) {
+
+        Intent intent = new Intent(this, activity);
+
+        intent.setFlags(
+                Intent.FLAG_ACTIVITY_CLEAR_TOP |
+                        Intent.FLAG_ACTIVITY_SINGLE_TOP
+        );
+
+        startActivity(intent);
+
+        finish();
     }
 
     @Override
@@ -421,4 +331,5 @@ public class HistoryActivity extends AppCompatActivity {
         super.onDestroy();
     }
 }
+
 
