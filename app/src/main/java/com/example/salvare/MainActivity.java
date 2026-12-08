@@ -407,6 +407,11 @@ public class MainActivity extends AppCompatActivity {
         weeklySpendingChart.setScaleEnabled(false);
         weeklySpendingChart.setFitBars(true);
         weeklySpendingChart.notifyDataSetChanged();
+        weeklySpendingChart.setTouchEnabled(false);
+        weeklySpendingChart.setDragEnabled(false);
+        weeklySpendingChart.setScaleEnabled(false);
+        weeklySpendingChart.setPinchZoom(false);
+        weeklySpendingChart.setDoubleTapToZoomEnabled(false);
         weeklySpendingChart.invalidate();
     }
 

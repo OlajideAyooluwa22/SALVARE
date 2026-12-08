@@ -54,6 +54,13 @@ public class StatisticsActivity extends AppCompatActivity {
         categoryContainer =
                 findViewById(R.id.categoryContainer);
 
+        // SCROLLING FIX
+        // Prevent the pie chart from intercepting scroll gestures.
+
+        pieChart.setTouchEnabled(false);
+        pieChart.setRotationEnabled(false);
+        pieChart.setHighlightPerTapEnabled(false);
+
         setupBottomNavigation();
     }
 
@@ -95,7 +102,11 @@ public class StatisticsActivity extends AppCompatActivity {
 
         } catch (Exception e) {
 
-            Log.e("Salvare", "Statistics loading error", e);
+            Log.e(
+                    "Salvare",
+                    "Statistics loading error",
+                    e
+            );
 
             Toast.makeText(
                     this,
@@ -176,7 +187,17 @@ public class StatisticsActivity extends AppCompatActivity {
 
         pieChart.getLegend().setTextColor(Color.WHITE);
 
+        // Prevent chart interaction from blocking scrolling.
+
+        pieChart.setTouchEnabled(false);
+
         pieChart.setRotationEnabled(false);
+
+        pieChart.setHighlightPerTapEnabled(false);
+
+        // Refresh chart.
+
+        pieChart.notifyDataSetChanged();
 
         pieChart.animateY(800);
 
